@@ -30,11 +30,12 @@ Write-Host ("  Node: " + (node -v)) -ForegroundColor Green
 Write-Host "`n[2/6] Installing global toolchain (pnpm, Vite, TypeScript, Tailwind CSS, Chrome DevTools MCP)..." -ForegroundColor Cyan
 npm install -g pnpm typescript vite tailwindcss @tailwindcss/cli chrome-devtools-mcp
 
-$ProjectsDir = Join-Path $env:USERPROFILE "Projects"
-New-Item -ItemType Directory -Force -Path $ProjectsDir | Out-Null
+$TargetDir = "C:\Users\ZETICUZ\Documents\CLONE PORFOLIO"
+$SkillsRoot = Join-Path $env:USERPROFILE "Projects"
+New-Item -ItemType Directory -Force -Path $TargetDir, $SkillsRoot | Out-Null
 
 Write-Host "`n[3/6] Syncing ZETIC7Z/antigravity-skills, rules, and MCP config..." -ForegroundColor Cyan
-$SkillsRepo = Join-Path $ProjectsDir "antigravity-skills"
+$SkillsRepo = Join-Path $SkillsRoot "antigravity-skills"
 if (Test-Path $SkillsRepo) {
     git -C $SkillsRepo pull --ff-only
 } else {
@@ -60,17 +61,17 @@ foreach ($McpPath in @(
 }
 Write-Host "  Restored skills, GEMINI.md rules, and Framer + Context7 + Chrome DevTools MCP!" -ForegroundColor Green
 
-Write-Host "`n[4/6] Cloning/updating ZETIC7Z/sidefolio-lp..." -ForegroundColor Cyan
-$SiteRepo = Join-Path $ProjectsDir "sidefolio-lp"
+Write-Host "`n[4/6] Cloning/updating ZETIC7Z/sidefolio-lp into $TargetDir..." -ForegroundColor Cyan
+$SiteRepo = Join-Path $TargetDir "sidefolio-lp"
 if (Test-Path $SiteRepo) {
     git -C $SiteRepo pull --ff-only
 } else {
-    git clone https://github.com/ZETIC7Z/sidefolio-lp.git $SiteRepo
+    git clone https://github.com/ZETIC7Z/sidefolio-lp.git "$SiteRepo"
 }
 
 Write-Host "`n[5/6] Starting local server on http://localhost:3005..." -ForegroundColor Cyan
-Set-Location $SiteRepo
-$serverProc = Start-Process -FilePath "node" -ArgumentList "server.mjs" -WorkingDirectory $SiteRepo -PassThru
+Set-Location "$SiteRepo"
+$serverProc = Start-Process -FilePath "node" -ArgumentList "server.mjs" -WorkingDirectory "$SiteRepo" -PassThru
 
 # Wait for HTTP 200
 $ready = $false
